@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opinion Essay Writing Lesson</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Librării robuste și separate pentru PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --accent-color: #2563eb;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --tile-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --discovery-blue: #1e40af;
+            --outer-bg: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--outer-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Urbanist', sans-serif;
+            color: var(--text-main);
+            overflow: auto;
+            padding: 20px;
+        }
+
+        #slides-wrapper {
+            position: relative;
+        }
+
+        .slide-container {
+            background-color: var(--bg-main);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+            display: none;
+            flex-direction: column;
+            height: 720px;
+            overflow-y: hidden;
+            overflow-x: hidden;
+            padding: 40px 60px;
+            position: relative;
+            width: 1280px;
+            animation: fadeIn 0.5s ease;
+            border: 1px solid #ffffff;
+        }
+
+        .slide-container.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .slide-container::after {
+            content: '';
+            position: absolute;
+            bottom: 30px;
+            left: 60px;
+            right: 60px;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            line-height: 1.1;
+            margin-bottom: 15px;
+            color: #0f172a;
+        }
+
+        h1 span { color: var(--accent-color); }
+
+        .slide-title {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: left;
+            width: 100%;
+            color: #0f172a;
+        }
+
+        .slide-title span { color: var(--accent-color); }
+
+        h3 { font-size: 24px; color: var(--accent-color); margin-bottom: 10px; font-weight: 700; }
+
+        p, li { font-size: 19px; color: var(--text-muted); line-height: 1.5; }
+
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .title-layout { text-align: center; justify-content: center; height: 100%; display: flex; flex-direction: column; }
+
+        .tiled-content { display: flex; gap: 20px; width: 100%; }
+        .tile {
+            flex: 1;
+            background: var(--tile-bg);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .tile:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.1);
+        }
+
+        .tile .icon {
+            background: var(--accent-color);
+            color: #ffffff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .word-bank {
+            background: #f0f9ff;
+            border: 2px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--discovery-blue);
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .table-layout table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px;
+        }
+
+        .table-layout th {
+            background: var(--accent-color);
+            color: #ffffff;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+
+        .table-layout td {
+            background: var(--tile-bg);
+            border: 1px solid var(--border-color);
+            height: 80px;
+            border-radius: 8px;
+            padding: 10px;
+            vertical-align: top;
+            text-align: center;
+        }
+
+        .pee-text-box {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 16px;
+            border: 2px solid #bae6fd;
+            line-height: 1.8;
+            font-size: 20px;
+            margin-top: 15px;
+            color: var(--text-main);
+            text-align: justify;
+        }
+
+        /* Scrambled Box for Task */
+        .scrambled-box {
+            background: var(--tile-bg);
+            border-left: 5px solid var(--accent-color);
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-right: 1px solid var(--border-color);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .scrambled-box p { font-size: 16px; color: var(--text-main); flex-grow: 1; margin: 0; line-height: 1.4; }
+        .scrambled-box .letter { color: var(--accent-color); font-size: 20px; font-weight: bold; }
+        
+        .order-badge { 
+            opacity: 0; transform: scale(0); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            background: var(--accent-color); color: #fff; width: 35px; height: 35px; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;
+            font-size: 18px;
+        }
+        .order-badge.show { opacity: 1; transform: scale(1); }
+
+        /* Interactive Highlighting */
+        .text-part { transition: all 0.3s ease; border-radius: 4px; padding: 0px 2px; }
+        .hl-point.active { background-color: #fecaca; color: #991b1b; font-weight: 700; }
+        .hl-evidence.active { background-color: #bfdbfe; color: #1e40af; font-weight: 700; }
+        .hl-example.active { background-color: #bbf7d0; color: #166534; font-weight: 700; }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; border: 1px solid var(--border-color); }
+
+        /* Print Button */
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ffffff;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            background: var(--accent-color);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .print-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: #ffffff;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent-color);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #cbd5e1;
+            color: #94a3b8;
+        }
+
+        .slide-number {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        /* Fix for clean PDF rendering */
+        body.pdf-mode { background-color: #ffffff !important; }
+        body.pdf-mode .slide-container {
+            display: flex !important;
+            opacity: 1 !important;
+            animation: none !important;
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            transform: none !important;
+        }
+        
+        .flex-between { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<button class="print-btn" onclick="generatePDF()" id="downloadBtn">
+    <i class="fa-solid fa-file-pdf"></i> Save as PDF
+</button>
+
+<div id="slides-wrapper">
+    <!-- SLIDE 1: TITLE -->
+    <div class="slide-container active" id="slide1">
+        <div class="title-layout">
+            <h1>Mastering the <span>Opinion Essay</span></h1>
+            <p class="subtitle" style="font-size: 24px; color: var(--text-muted);">Effective Structure & Argumentation Strategies</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: WARM-UP -->
+    <div class="slide-container" id="slide2">
+        <h2 class="slide-title">Warm-up: <span>The Education Debate</span></h2>
+        <div class="content-area">
+            <div class="tiled-content">
+                <div class="tile">
+                    <div class="icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <h3>Environment</h3>
+                    <p>Homeschooling <br>vs.<br> Classroom-based</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><i class="fa-solid fa-gavel"></i></div>
+                    <h3>Rules</h3>
+                    <p>Strict Rules <br>vs.<br> Complete Freedom</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><i class="fa-solid fa-clock"></i></div>
+                    <h3>Timing</h3>
+                    <p>Flexible Schedule <br>vs.<br> Fixed Schedule</p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 40px; font-weight: bold; color: var(--accent-color); font-size: 24px;">Which combination creates the most beneficial environment for a student?</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: SCRAMBLED ESSAY (TASK) -->
+    <div class="slide-container" id="slide3">
+        <div class="flex-between">
+            <div>
+                <h2 class="slide-title" style="margin-bottom: 5px;">Task: <span>Order the Essay parts</span></h2>
+                <p style="font-size: 19px; color: var(--text-muted); font-weight: 500;">Identify the correct logical order (1-5) of these paragraphs.</p>
+            </div>
+            <button onclick="revealOrder()" class="nav-btn" style="background: var(--accent-color); color: #fff; border: none; padding: 12px 24px; border-radius: 8px;">
+                <i class="fas fa-eye"></i> Show Order
+            </button>
+        </div>
+        <div class="content-area">
+            <div class="scrambled-box">
+                <span class="letter">A.</span>
+                <p><strong style="color: var(--discovery-blue);">Furthermore</strong>, parents who work long or unpredictable hours may need to contact their children regarding changes in daily routines. For example, if a parent is forced to work late, the student must be informed immediately if alternative arrangements have been made for a relative to pick them up.</p>
+                <div class="order-badge">3</div>
+            </div>
+            <div class="scrambled-box">
+                <span class="letter">B.</span>
+                <p><strong style="color: var(--discovery-blue);">In conclusion</strong>, I feel that students should be allowed to take mobile phones to school strictly for use in emergencies. However, all phones should certainly be turned off and stored away during lessons.</p>
+                <div class="order-badge" style="background: #10b981;">5</div>
+            </div>
+            <div class="scrambled-box">
+                <span class="letter">C.</span>
+                <p><strong style="color: var(--discovery-blue);">Nowadays</strong>, more and more students bring their mobile phones to school. While I believe that students should carry mobile phones in case of an emergency, I am strongly opposed to these phones being used at school, particularly in the classroom, as they can severely hinder the learning process and create unnecessary distractions.</p>
+                <div class="order-badge" style="background: #8b5cf6;">1</div>
+            </div>
+            <div class="scrambled-box">
+                <span class="letter">D.</span>
+                <p><strong style="color: var(--discovery-blue);">On the other hand</strong>, nothing is more disruptive during a lesson than the sound of a mobile phone ringing or the constant vibration of notifications. Moreover, students who spend time sending text messages or browsing social media in class are not paying attention to the teacher.</p>
+                <div class="order-badge" style="background: #f59e0b;">4</div>
+            </div>
+            <div class="scrambled-box">
+                <span class="letter">E.</span>
+                <p><strong style="color: var(--discovery-blue);">Firstly</strong>, many students travel to and from school without their parents, often using public transport or walking long distances. Therefore, it is vital for them to have a mobile phone as a safety net in case they need help or have an accident. This ensures that help is only a call away.</p>
+                <div class="order-badge" style="background: #3b82f6;">2</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: PEE DISCOVERY -->
+    <div class="slide-container" id="slide4">
+        <h2 class="slide-title">Analyse the <span>PEE Structure</span></h2>
+        <div class="content-area">
+            <p style="margin-bottom: 10px;">Deconstruct the paragraph components using the logic keys below.</p>
+            
+            <div class="pee-text-box">
+                To begin with, <span class="text-part hl-point">replacing traditional exams with continuous assessment is a much more effective way to measure a student's true intelligence. Many educators today argue that the current educational system is outdated and often fails to capture the full picture of a learner's capabilities. </span>This is because <span class="text-part hl-evidence">traditional exams only test memory under stress on a single day, rather than actual understanding over time. Students often spend weeks memorising facts only to forget them shortly after leaving the examination hall, which does not reflect genuine learning. </span>For instance, <span class="text-part hl-example">a student might fail a test simply because they panicked, despite having great analytical skills. This kind of situation demonstrates that a one-time evaluation can be highly misleading and unfair to those who suffer from test anxiety.</span>
+            </div>
+            
+            <div class="tiled-content" style="margin-top: 20px;">
+                <button class="tile" onclick="toggleHighlight('hl-point')" style="cursor: pointer; border-color: #ef4444;">
+                    <h3 style="color: #ef4444;">P</h3><p style="color: var(--text-main); font-weight: 700;">Point</p>
+                </button>
+                <button class="tile" onclick="toggleHighlight('hl-evidence')" style="cursor: pointer; border-color: #3b82f6;">
+                    <h3 style="color: #3b82f6;">E</h3><p style="color: var(--text-main); font-weight: 700;">Evidence</p>
+                </button>
+                <button class="tile" onclick="toggleHighlight('hl-example')" style="cursor: pointer; border-color: #10b981;">
+                    <h3 style="color: #10b981;">E</h3><p style="color: var(--text-main); font-weight: 700;">Example</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: LINKING WORDS CATEGORIZATION -->
+    <div class="slide-container" id="slide5">
+        <h2 class="slide-title"><span>Sorting Linkers</span></h2>
+        <div class="content-area">
+            <div class="word-bank" style="font-size: 16px; line-height: 1.8;">
+                in conclusion • firstly • however • consequently • on the other hand • such as • in spite of • last but not least • to sum up • furthermore • to begin with • in addition • for instance
+            </div>
+            <div class="table-layout">
+                <table style="border-spacing: 5px;">
+                    <thead>
+                        <tr>
+                            <th style="font-size: 15px;">Ordering</th>
+                            <th style="font-size: 15px;">Adding</th>
+                            <th style="font-size: 15px;">Contrast</th>
+                            <th style="font-size: 15px;">Example</th>
+                            <th style="font-size: 15px;">Result / Conclude</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 5px;"></td>
+                            <td style="padding: 5px;"></td>
+                            <td style="padding: 5px;"></td>
+                            <td style="padding: 5px;"></td>
+                            <td style="padding: 5px;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: BLUEPRINT -->
+    <div class="slide-container" id="slide6">
+        <h2 class="slide-title">The Paragraph <span>Blueprint</span></h2>
+        <div class="content-area">
+            <p style="background: #f0f9ff; padding: 25px; border-radius: 12px; border: 2px solid #bae6fd; text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 25px; color: var(--discovery-blue);">
+                "By 2050, Artificial Intelligence will completely replace human teachers. Do you agree?"
+            </p>
+            <div style="margin-top: 10px;">
+                <p style="color: var(--accent-color); font-weight: bold; font-size: 22px; margin-bottom: 15px;">Task: Plan ONE main body paragraph (Keywords only!).</p>
+                <div style="background: var(--tile-bg); padding: 30px; border-radius: 12px; border: 2px solid var(--border-color);">
+                    <ul style="margin-left: 20px; line-height: 2.4; list-style-type: square; color: var(--text-main); font-size: 20px; font-weight: 500;">
+                        <li><strong style="color: #ef4444;">Point:</strong> What is your main argument?</li>
+                        <li><strong style="color: #3b82f6;">Evidence:</strong> <em style="color: var(--text-muted);">(Linker)</em> Why is this true?</li>
+                        <li><strong style="color: #10b981;">Example:</strong> <em style="color: var(--text-muted);">(Linker)</em> Give a real world scenario...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: HOMEWORK -->
+    <div class="slide-container" id="slide7">
+        <h2 class="slide-title">Homework <span>Assignment</span></h2>
+        <div class="content-area">
+            <div class="tile" style="text-align: left; align-items: flex-start; max-width: 900px; margin: 0 auto; padding: 40px; border-width: 2px;">
+                <p style="font-size: 26px; color: var(--accent-color); margin-bottom: 25px; font-weight: bold;">
+                    Transform the Blueprint into a full paragraph.
+                </p>
+                <p style="background: #f0f9ff; padding: 15px; border-radius: 8px; border: 2px solid #bae6fd; text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 25px; color: var(--discovery-blue); width: 100%;">
+                    "By 2050, Artificial Intelligence will completely replace human teachers."
+                </p>
+                <ul style="list-style: none; padding-left: 0; line-height: 1.8;">
+                    <li style="margin-bottom: 15px;"><i class="fa-solid fa-check" style="color: var(--accent-color); margin-right: 15px;"></i> <strong>Structure:</strong> Write exactly 80-100 words following the P.E.E. formula.</li>
+                    <li style="margin-bottom: 15px;"><i class="fa-solid fa-check" style="color: var(--accent-color); margin-right: 15px;"></i> <strong>Integration:</strong> Continue and develop the body paragraph you planned in class.</li>
+                    <li style="margin-bottom: 15px;"><i class="fa-solid fa-check" style="color: var(--accent-color); margin-right: 15px;"></i> <strong>Vocabulary:</strong> Use at least 4 different linking words from our lab.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NAVIGATION CONTROLS -->
+<div class="controls">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>
+        <i class="fa-solid fa-chevron-left"></i> Previous
+    </button>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">
+        Next <i class="fa-solid fa-chevron-right"></i>
+    </button>
+</div>
+<div class="slide-number" id="slideNum">Slide 1 of 7</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-container');
+    const totalSlides = slides.length;
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideNum = document.getElementById('slideNum');
+
+    function changeSlide(direction) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide += direction;
+        
+        if (currentSlide < 0) currentSlide = 0;
+        if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+        
+        slides[currentSlide].classList.add('active');
+        
+        prevBtn.disabled = (currentSlide === 0);
+        nextBtn.disabled = (currentSlide === totalSlides - 1);
+        
+        slideNum.innerText = `Slide ${currentSlide + 1} of ${totalSlides}`;
+    }
+
+    function revealOrder() {
+        document.querySelectorAll('.order-badge').forEach(badge => badge.classList.add('show'));
+    }
+
+    function toggleHighlight(className) {
+        document.querySelectorAll('.' + className).forEach(el => el.classList.toggle('active'));
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') {
+            if (currentSlide < totalSlides - 1) changeSlide(1);
+        } else if (e.key === 'ArrowLeft') {
+            if (currentSlide > 0) changeSlide(-1);
+        }
+    });
+
+    slideNum.innerText = `Slide ${currentSlide + 1} of ${totalSlides}`;
+
+    // Funcția de conversie în PDF
+    async function generatePDF() {
+        const btn = document.getElementById('downloadBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Se generează...';
+        btn.disabled = true;
+
+        document.querySelector('.controls').style.display = 'none';
+        document.getElementById('slideNum').style.display = 'none';
+        btn.style.display = 'none';
+        
+        document.body.classList.add('pdf-mode');
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('l', 'px', [1280, 720]);
+
+        try {
+            for (let i = 0; i < slides.length; i++) {
+                slides.forEach(s => s.style.display = 'none');
+                slides[i].style.display = 'flex';
+                
+                const canvas = await html2canvas(slides[i], {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    width: 1280,
+                    height: 720
+                });
+                
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                
+                if (i > 0) {
+                    pdf.addPage([1280, 720], 'l');
+                }
+                pdf.addImage(imgData, 'JPEG', 0, 0, 1280, 720);
+            }
+            
+            pdf.save('Opinion_Essay_Lesson.pdf');
+            
+        } catch (err) {
+            console.error("Eroare generare PDF:", err);
+            alert("A apărut o problemă la descărcarea PDF-ului.");
+        } finally {
+            document.body.classList.remove('pdf-mode');
+            slides.forEach((s, index) => {
+                s.style.display = '';
+                if (index === currentSlide) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+            
+            document.querySelector('.controls').style.display = 'flex';
+            document.getElementById('slideNum').style.display = 'block';
+            btn.style.display = 'flex';
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
